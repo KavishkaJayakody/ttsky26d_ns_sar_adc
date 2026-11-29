@@ -27,8 +27,8 @@ pinout:
   # Inputs
   ui[0]: "NS_EN"
   ui[1]: "AMP_SHARE"
-  ui[2]: ""
-  ui[3]: ""
+  ui[2]: "SCAN_EN"
+  ui[3]: "SCAN_IN"
   ui[4]: ""
   ui[5]: ""
   ui[6]: ""
@@ -46,8 +46,8 @@ pinout:
 
   # Bidirectional pins
   uio[0]: "EOC"
-  uio[1]: ""
-  uio[2]: ""
+  uio[1]: "SCAN_OUT"
+  uio[2]: "COMP_OUT"
   uio[3]: ""
   uio[4]: ""
   uio[5]: ""
