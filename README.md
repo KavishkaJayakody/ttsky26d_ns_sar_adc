@@ -25,7 +25,8 @@ capacitor. That charge is fed back into the next conversion, which pushes quanti
 
 - Fully differential 8-bit charge-redistribution CDAC, 256 × 34.6 fF MiM unit capacitors per side, bottom-plate
   sampling with dedicated common-mode switching of the top plates
-- Coarse rotation DEM on the three MSBs (7 groups of 32 units, mod-7 pointer)
+- Coarse rotation DEM on the three MSBs (7 groups of 32 units, mod-7 pointer); `DEM_OFF` (`ui_in[4]`) switches it off
+  for comparison
 - Dynamic comparator: preamplifier + StrongArm latch + SR latch
 - Residue amplifier: telescopic cascode amplifier, ×30 capacitive feedback
 - Synthesised SAR / noise-shaping controller (sky130_scl_9T), 12 clock cycles per conversion
@@ -39,7 +40,7 @@ capacitor. That charge is fed back into the next conversion, which pushes quanti
 | Feature | ttsky26c (SAR core) | ttsky26d (this design) |
 |---|---|---|
 | Noise-shaping loop | Not included | First-order error feedback, selectable with `NS_EN` |
-| Dynamic Element Matching | Array designed for it, not enabled | Coarse rotation DEM on b7..b5 |
+| Dynamic Element Matching | Array designed for it, not enabled | Coarse rotation DEM on b7..b5, can be switched off (`DEM_OFF`) |
 | Comparator front end | Preamplifier only | Separate preamplifier or shared cascode amplifier (`AMP_SHARE`) |
 | Bias | 5 µA into `IBIAS` | 1 µA drawn out of `IBIAS`, mirrored on chip |
 | Clock / reset / enable | `ui_in[0]` / `ui_in[1]` / `ui_in[2]` | Tiny Tapeout `clk` / `rst_n` / `ena` |
@@ -77,6 +78,7 @@ capacitor. That charge is fed back into the next conversion, which pushes quanti
 | `ui_in[1]` | `AMP_SHARE` | 0 = separate preamplifier, 1 = shared cascode amplifier |
 | `ui_in[2]` | `SCAN_EN` | Scan enable (debug), **keep low in normal use** |
 | `ui_in[3]` | `SCAN_IN` | Scan data in (debug) |
+| `ui_in[4]` | `DEM_OFF` | 1 = DEM off (fixed capacitor map), 0 = DEM on (normal use) |
 | `uo_out[7:0]` | `B[7:0]` | Conversion result (B7 = MSB) |
 | `uio_out[0]` | `EOC` | End of conversion: read `uo_out` on its falling edge |
 | `uio_out[1]` | `SCAN_OUT` | Scan data out (debug) |

@@ -21,7 +21,10 @@ is shared back onto the DAC during the next conversion, which pushes quantisatio
 - Non-overlapping clock generator: derives the internal comparator, CDAC and amplifier phases from `clk`
 - Coarse rotation DEM (dynamic element matching) on the three MSBs: the 224 units of b7..b5 form 7 groups of 32, and
   their assignment rotates by a mod-7 pointer that advances by the last code's b7..b5 every conversion. This spreads
-  capacitor mismatch of the MSBs into noise instead of fixed distortion. b4..b0 are static.
+  capacitor mismatch of the MSBs into noise instead of fixed distortion. b4..b0 are static. `DEM_OFF` (`ui_in[4]`) = 1
+  holds the pointer at 0 (fixed capacitor map), so DEM can be compared on and off on the same chip. In simulation with the
+  extracted CDAC (top-metal straps included), DEM gives 11.3 vs 10.1 effective bits for a slow (7.8 Hz) input and no
+  difference at 242 Hz.
 - Comparator: preamplifier + StrongArm latch + SR latch
 - Residue amplifier: telescopic cascode amplifier in a ×30 capacitive-feedback stage, held bias
 - Synthesised SAR / noise-shaping controller (sky130_scl_9T), 12 clock cycles per conversion
@@ -58,7 +61,8 @@ noise-shaping loop, enables DEM, and moves clock, reset and enable to the Tiny T
    about 0.9 × full scale, which leaves room for the noise-shaping loop.
 4. Clock `clk` at 96 kHz, giving 8 kS/s. Set `ena` high and release `rst_n`.
 5. Set `ui_in[0]` (NS_EN) high for noise shaping, and `ui_in[1]` (AMP_SHARE) to choose the comparator front end.
-   Both are read once per conversion, so change them between conversions.
+   Both are read once per conversion, so change them between conversions. Drive `ui_in[4]` (DEM_OFF) low for DEM
+   (normal use) or high to switch DEM off; it takes effect at the next sampling phase (the pin has no pull-down).
 6. Read `uo_out[7:0]` on each **falling** edge of `uio_out[0]` (EOC), or any time while EOC is high after the first
    ~10 ns: the 8 bits change on the same clock edge that raises EOC, ~1 ns apart, so a read on the rising edge can
    catch a mix of the old and new code. The word then holds for 12 clock periods. The first conversion after reset is
@@ -96,6 +100,7 @@ input sweep, capture one step to latch the comparator decision into `dat`, shift
 | `uio_out[0]` | `EOC` | End of conversion |
 | `ui_in[2]` | `SCAN_EN` | Scan enable (debug), keep low in normal use |
 | `ui_in[3]` | `SCAN_IN` | Scan data in (debug) |
+| `ui_in[4]` | `DEM_OFF` | 1 = DEM off (fixed capacitor map), 0 = DEM on |
 | `uio_out[1]` | `SCAN_OUT` | Scan data out (debug) |
 | `uio_out[2]` | `COMP_OUT` | Comparator decision, buffered (debug) |
 
