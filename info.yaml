@@ -5,7 +5,7 @@ project:
   discord:      "kavishka_21141"      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "This is the SAR Core intergrated with the noise shaping loop for a research project designing a noise shaping SAR ADC."      # One line description of what your project does
   language:     "Analog" # other examples include Verilog, Amaranth, VHDL, etc
-  clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
+  clock_hz:     96 kHz       # Clock frequency in Hz (or 0 if not applicable)
 
   # How many tiles your design occupies? A single tile is about 167x108 uM.
   tiles: "2x2"          # Valid values for analog projects: 1x2, 2x2
