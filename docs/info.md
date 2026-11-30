@@ -16,7 +16,9 @@ is shared back onto the DAC during the next conversion, which pushes quantisatio
 1 kS/s in simulation, against 7.5 bits for the plain SAR.
 
 - Differential charge-redistribution CDAC, 256 unit MiM capacitors (34.6 fF) per side, about 8.9 pF, conventional
-  switching
+  switching. Bottom-plate sampling: the input is applied to the bottom plates while the top plates are clamped to `VCM`,
+  and the sampling instant is when the top-plate switch opens.
+- Non-overlapping clock generator: derives the internal comparator, CDAC and amplifier phases from `clk`
 - Coarse rotation DEM (dynamic element matching) on the three MSBs: the 224 units of b7..b5 form 7 groups of 32, and
   their assignment rotates by a mod-7 pointer that advances by the last code's b7..b5 every conversion. This spreads
   capacitor mismatch of the MSBs into noise instead of fixed distortion. b4..b0 are static.
@@ -29,6 +31,22 @@ is shared back onto the DAC during the next conversion, which pushes quantisatio
 - On-chip bias mirror: one reference current on `IBIAS` sets both the comparator and the amplifier bias
 - Debug: one scan chain through all 47 controller flops (`ui_in[2]` SCAN_EN, `ui_in[3]` SCAN_IN, `uio_out[1]` SCAN_OUT)
   and a buffered copy of every comparator decision on `uio_out[2]` (COMP_OUT)
+
+This chip extends our earlier ttsky26c submission
+([ttsky26c_ns_sar_adc](https://github.com/KavishkaJayakody/ttsky26c_ns_sar_adc)). That chip held only the 8-bit SAR
+core, with DEM and noise shaping left out, to verify the basic conversion path in silicon. This version adds the
+noise-shaping loop, enables DEM, and moves clock, reset and enable to the Tiny Tapeout `clk`, `rst_n` and `ena` pins.
+
+### Design specifications
+
+- **Architecture:** fully differential conventional-switching SAR with first-order error-feedback noise shaping
+- **Resolution:** 8-bit raw output; about 11.5–11.9 ENOB after sinc² decimation by 8 (simulation)
+- **Process:** SKY130 (sky130A), 1.8 V
+- **Conversion clock:** 96 kHz, 12 clock cycles per conversion
+- **Output data rate:** 8 kS/s raw, 1 kS/s after decimation by 8
+- **References:** `VREF_P` = 1.8 V, `VREF_N` = 0 V, `VCM` = 0.9 V; full scale ±1.8 V differential
+- **Bias current:** 1 µA drawn out of `IBIAS`
+- **Die area:** 334.88 µm × 225.76 µm (2×2 analog tiles)
 
 ## How to test
 
